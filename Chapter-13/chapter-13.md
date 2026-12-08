@@ -958,7 +958,9 @@ This will generate a set of Key/Values. You will want to pay attention to the `t
 
 ```bash
 # Commands to store the secrets
-vault kv put -mount=secret wordpress WP_DATABASE_PASSWORD=letmein WP_DATABASE_USER=wpuser
+# Note: the '\' is a line continuation character that allows a 
+# single long line of code to wrap
+vault kv put -mount=secret wordpress WP_DATABASE_PASSWORD=letmein WP_DATABASE_USER=wpuser \ 
 WP_DATABASE=wp_db WP_URL=localhost
 vault kv put -mount=secret server-ssh SSH_PASS=vagrant SSH_USER=vagrant
 ```
@@ -967,7 +969,18 @@ Now we can finally add our secrets. The `vault kv` tells us that this is a Key V
 
 ### Setting Vault Environment Variables on Your Host Windows System
 
-From your terminal you will need to execute the command `notepad $profile` to open your user profile and we will need to add some variables. This is the Windows equivalent of adding variables to the linux `.bashrc` file. If the `$profile` doesn't already exist you can create it with this command: `new-item -type file -path $profile`. These three values will need to added and will be determined as part of the Vault setup. You can source the changes by typing `. $profile` or you can close and reopen all of your terminal windows.
+From your terminal you will need to execute the command `notepad $profile` to open your user profile and we will need to add some variables. This is the Windows equivalent of adding variables to the linux `.bashrc` file. 
+
+If the `$profile` doesn't already exist you can create it with this command: 
+
+```powershell
+# Command to create the $profile on PowerShell
+new-item -force -type file -path $profile
+```
+
+This will create the .profile for you, but **be careful** if the `.profile` already exists, running this again the `-force` will overwrite the previous information and create a new file.
+
+Next we will add these three values to the `.profile`. These values come from the process to setup the vault-server vagrant box (line 35 of the Vagrantfile) and the token generated upon `vault token create...` during the Vault setup. You can source the changes by typing `. $profile` or you can close and reopen all of your terminal windows.
 
 ```powershell
 # The 192.168.56.99 is the value we set on line 35 of the 
@@ -1003,7 +1016,9 @@ export VAULT_TOKEN="hvs.CAESIKEylPWlNpOTN.............................ZTRnMxY2"
 
 ### Using the Vault Template
 
-Now we should be ready to go and use the secrets we added to Vault. There is an additional Packer Template located in the book sample code under `files` > `Chapter-13` > `packer-build-templates` > `ubuntu_24045_vault-server`. You can test to see if you Vault integration works, by issuing the command: `packer validate .` to see the results. If you receive a timeout or connection denied a few things might be happening. You Vault could be sealed or perhaps you have not entered your secrets yet, or you may have not reloaded your terminal variables based on the Vault IP and token settings from the previous section.
+Now we should be ready to go and use the secrets we added to Vault. There is an additional Packer Template located in the book sample code under `files` > `Chapter-13` > `packer-build-templates` > `ubuntu_24045_vault-server`. 
+
+You can test to see if you Vault integration works, by issuing the command: `packer validate .` to see the results. If you receive a timeout or connection denied a few things might be happening. You Vault could be sealed or perhaps you have not entered your secrets yet, or you may have not reloaded your terminal variables based on the Vault IP and token settings from the previous section.
 
 To fully test and see the results, let us go ahead and execute the `packer build .` command.  You will notice that we can access the secrets set in the Vault from the `variables.pkr.hcl` file by providing the PATH that was defined and then giving the KEY value.
 
@@ -1180,7 +1195,8 @@ At the conclusion of this lab you will have demonstrated all of the Linux compon
 
 ### Prerequisites
 
-* On your host OS make sure to have the latest textbook sample code
+* On your host OS make sure to have the latest textbook sample code 
+  * `git pull`
 * On your host OS make sure that Vagrant and Packer are both installed and at the latest version
 
 In this lab you will use the templates provided in the sample code from the textbook under `files` > `Chapter-13` > `packer-build-templates`, select your appropriate CPU architecture. With the provided templates you will accomplish two parts using the examples from this chapter as your guide.
